@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CyberSafe Peru</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+color:white;
+overflow-x:hidden;
+}
+
+/* ===== NEW CURSOR SYSTEM (ADDED) ===== */
+
+body{
+cursor:none;
+}
+
+.cursor{
+position:fixed;
+width:18px;
+height:18px;
+border:2px solid #38bdf8;
+border-radius:50%;
+pointer-events:none;
+transform:translate(-50%,-50%);
+transition:transform 0.1s ease;
+z-index:9999;
+}
+
+.cursor-glow{
+position:fixed;
+width:260px;
+height:260px;
+background:radial-gradient(circle,#38bdf830 0%, transparent 70%);
+pointer-events:none;
+transform:translate(-50%,-50%);
+z-index:9998;
+}
+
+/* CLOSE BUTTON */
+
+.close-btn{
+position:absolute;
+top:20px;
+right:20px;
+background:#38bdf8;
+color:black;
+border:none;
+padding:6px 12px;
+border-radius:5px;
+cursor:pointer;
+font-size:12px;
+}
+
+/* ===== ANIMATIONS ===== */
+
+@keyframes fadeUp{
+from{opacity:0; transform:translateY(40px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+@keyframes glow{
+0%{box-shadow:0 0 5px #38bdf8;}
+50%{box-shadow:0 0 20px #38bdf8;}
+100%{box-shadow:0 0 5px #38bdf8;}
+}
+
+@keyframes heroMove{
+0%{background-position:center;}
+50%{background-position:top;}
+100%{background-position:center;}
+}
+
+/* HEADER */
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 40px;
+background:#020617;
+border-bottom:1px solid #1e293b;
+animation:fadeUp 0.8s;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+color:#38bdf8;
+}
+
+nav button{
+background:none;
+border:none;
+color:white;
+margin-left:20px;
+cursor:pointer;
+font-size:14px;
+transition:0.3s;
+}
+
+nav button:hover{
+color:#38bdf8;
+transform:scale(1.1);
+}
+
+/* SECTIONS */
+
+section{
+display:none;
+padding:50px;
+max-width:1100px;
+margin:auto;
+animation:fadeUp 0.6s;
+position:relative;
+}
+
+.active{
+display:block;
+}
+
+/* HERO */
+
+.hero{
+text-align:center;
+padding:90px;
+background:linear-gradient(120deg,#020617,#0f172a);
+animation:heroMove 15s infinite;
+}
+
+.hero h1{
+font-size:42px;
+margin-bottom:10px;
+}
+
+.hero p{
+opacity:0.8;
+}
+
+/* CARDS */
+
+.card{
+background:#020617;
+border:1px solid #1e293b;
+padding:25px;
+margin-top:25px;
+border-radius:12px;
+transition:all 0.35s ease;
+animation:fadeUp 1s;
+}
+
+.card:hover{
+transform:translateY(-6px) scale(1.02);
+border-color:#38bdf8;
+box-shadow:0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* BUTTON */
+
+button.main{
+background:#38bdf8;
+border:none;
+padding:12px 22px;
+color:black;
+cursor:pointer;
+border-radius:6px;
+font-weight:bold;
+transition:0.3s;
+}
+
+button.main:hover{
+animation:glow 1.5s infinite;
+transform:scale(1.05);
+}
+
+/* FORM */
+
+textarea,input{
+width:100%;
+padding:10px;
+margin-top:8px;
+background:#020617;
+border:1px solid #1e293b;
+color:white;
+border-radius:5px;
+}
+
+/* QUIZ */
+
+.quiz-option{
+background:#020617;
+border:1px solid #1e293b;
+padding:12px;
+margin:10px 0;
+cursor:pointer;
+border-radius:6px;
+transition:0.25s;
+}
+
+.quiz-option:hover{
+border-color:#38bdf8;
+transform:translateX(5px);
+}
+
+/* MAP */
+
+#map{
+height:400px;
+margin-top:20px;
+border-radius:10px;
+overflow:hidden;
+}
+
+/* FOOTER */
+
+footer{
+text-align:center;
+padding:30px;
+margin-top:40px;
+background:#020617;
+border-top:1px solid #1e293b;
+animation:fadeUp 1s;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- CURSOR ELEMENTS (ADDED) -->
+<div class="cursor"></div>
+<div class="cursor-glow"></div>
+
+<header>
+
+<div class="logo">
+<i class="fa-solid fa-shield-halved"></i> CyberSafe Peru
+</div>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('scams')">Scams</button>
+<button onclick="show('tips')">Protection</button>
+<button onclick="show('data')">Data</button>
+<button onclick="show('report')">Report</button>
+<button onclick="show('quiz')">Quiz</button>
+</nav>
+
+</header>
+
+<section id="home" class="active">
+
+<div class="hero">
+
+<h1>Cybercrime Awareness in Peru</h1>
+<p>Learn how to protect yourself from online fraud and scams.</p>
+
+</div>
+
+<div class="card">
+
+<h3><i class="fa-solid fa-robot"></i> AI Scam Detector</h3>
+
+<p>Paste a suspicious message to analyze it.</p>
+
+<textarea id="msg"></textarea>
+
+<button class="main" onclick="detect()">Analyze Message</button>
+
+<p id="result"></p>
+
+</div>
+
+</section>
+
+<section id="scams">
+
+<h1>Common Cyber Scams</h1>
+
+<div class="card">
+
+<h3 onclick="toggle(this)">Phishing Messages</h3>
+
+<p style="display:none">
+Phishing is one of the most common types of cybercrime in Peru and around the world. It occurs when cybercriminals send fraudulent messages pretending to be from trusted organizations such as banks, government institutions, delivery services, or social media platforms. The objective is to trick victims into revealing sensitive personal information.
+</p>
+
+</div>
+
+<div class="card">
+
+<h3 onclick="toggle(this)">Fake Online Stores</h3>
+
+<p style="display:none">
+Fake online stores are fraudulent websites designed to look like legitimate e-commerce platforms. These sites often advertise extremely attractive deals on popular products such as smartphones, gaming consoles, clothing, or electronics.
+</p>
+
+</div>
+
+<div class="card">
+
+<h3 onclick="toggle(this)">Gaming Scams</h3>
+
+<p style="display:none">
+Scammers trick gamers into sharing login details or buying fake digital items which leads to people losing their money in case they have bought something before creating insecurity, people start blaming the game.
+</p>
+
+</div>
+
+</section>
+
+<section id="tips">
+
+<h1>Protection Tips</h1>
+
+<div class="card">
+<h3 onclick="toggle(this)">Use Strong Passwords</h3>
+<p style="display:none">Using strong passwords is one of the most important steps to protect your online accounts. Weak passwords such as “123456”, “password”, or simple names are very easy for cybercriminals to guess using automated programs.
+
+A strong password should be long and include a combination of uppercase letters, lowercase letters, numbers, and special symbols. The longer and more complex the password is, the harder it becomes for attackers to break it.</p>
+</div>
+
+<div class="card">
+<h3 onclick="toggle(this)">Enable Two Factor Authentication</h3>
+<p style="display:none">Two-factor authentication (2FA) adds an additional layer of security to your online accounts. Instead of only entering your password, you must also verify your identity using a second step.
+
+This second verification method can include a code sent to your phone, an authentication app, biometric verification such as fingerprints, or a security key.</p>
+</div>
+
+<div class="card">
+<h3 onclick="toggle(this)">Verify Links</h3>
+<p style="display:none">Before clicking on any link online, it is important to verify that the website is legitimate. Cybercriminals often create fake links that look almost identical to official websites in order to steal personal information.
+
+These fraudulent links are commonly sent through emails, text messages, or social media messages pretending to come from banks, online stores, or delivery services.</p>
+</div>
+
+</section>
+
+<section id="data">
+
+<h1>Cybercrime Data</h1>
+
+<div class="card">
+<canvas id="chart"></canvas>
+</div>
+
+<div class="card">
+<h3>Cybercrime Map</h3>
+<div id="map"></div>
+</div>
+
+</section>
+
+<section id="report">
+
+<h1>Report Cybercrime</h1>
+
+<div class="card">
+
+<form onsubmit="send(event)">
+
+<label>Name</label>
+<input required>
+
+<label>Email</label>
+<input required>
+
+<label>Describe the scam</label>
+<textarea required></textarea>
+
+<button class="main">Submit Report</button>
+
+</form>
+
+<p id="reportMsg"></p>
+
+</div>
+
+</section>
+
+<section id="quiz">
+
+<h1>Cybersecurity Quiz</h1>
+
+<div class="card">
+
+<p id="question"></p>
+
+<div id="options"></div>
+
+<p>Score: <span id="score">0</span></p>
+
+<button class="main" onclick="next()">Next Question</button>
+
+</div>
+
+</section>
+
+<footer>
+CyberSafe Peru © 2026
+</footer>
+
+<script>
+
+/* CURSOR FOLLOW (ADDED) */
+
+const cursor=document.querySelector(".cursor")
+const glow=document.querySelector(".cursor-glow")
+
+document.addEventListener("mousemove",e=>{
+
+cursor.style.left=e.clientX+"px"
+cursor.style.top=e.clientY+"px"
+
+glow.style.left=e.clientX+"px"
+glow.style.top=e.clientY+"px"
+
+})
+
+/* ADD CLOSE BUTTONS TO SECTIONS */
+
+document.querySelectorAll("section").forEach(sec=>{
+
+let btn=document.createElement("button")
+btn.innerText="Close"
+btn.className="close-btn"
+
+btn.onclick=()=>{
+
+sec.classList.remove("active")
+
+}
+
+sec.appendChild(btn)
+
+})
+
+/* SECTION SWITCH */
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>{
+s.classList.remove("active")
+})
+document.getElementById(id).classList.add("active")
+}
+
+/* EXPAND TEXT */
+
+function toggle(el){
+let p=el.nextElementSibling
+p.style.display=p.style.display==="block"?"none":"block"
+}
+
+/* SCAM DETECTOR */
+
+function detect(){
+
+let text=document.getElementById("msg").value.toLowerCase()
+
+let words=["free","bank","verify","urgent","gift","password"]
+
+let scam=words.some(w=>text.includes(w))
+
+document.getElementById("result").innerHTML=
+scam?"⚠️ Suspicious message detected":"✅ Message seems safe"
+
+}
+
+/* FORM */
+
+function send(e){
+
+e.preventDefault()
+
+document.getElementById("reportMsg").innerText="Report submitted successfully."
+
+}
+
+/* CHART */
+
+new Chart(document.getElementById("chart"),{
+
+type:"bar",
+
+data:{
+labels:["Phishing","Online fraud","Identity theft","Fake stores"],
+datasets:[{
+label:"Cybercrime cases",
+data:[1200,900,500,700]
+}]
+}
+
+})
+
+/* MAP */
+
+var map=L.map('map').setView([-9.19,-75.015],5)
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map)
+
+L.marker([-6.48,-76.37]).addTo(map).bindPopup("Cybercrime reports in Tarapoto")
+
+/* QUIZ */
+
+const questions=[
+{q:"What is phishing?",a:["Virus","Fake message","Game"],c:1},
+{q:"What should you protect?",a:["Password","Favorite food","Music"],c:0},
+]
+
+while(questions.length<50){
+questions.push(questions[Math.floor(Math.random()*2)])
+}
+
+let selected=[]
+
+while(selected.length<10){
+let r=Math.floor(Math.random()*questions.length)
+if(!selected.includes(r)) selected.push(r)
+}
+
+let index=0
+let score=0
+
+function load(){
+
+let q=questions[selected[index]]
+
+document.getElementById("question").innerText=q.q
+
+let html=""
+
+q.a.forEach((opt,i)=>{
+html+=`<div class="quiz-option" onclick="answer(${i})">${opt}</div>`
+})
+
+document.getElementById("options").innerHTML=html
+
+}
+
+function answer(i){
+
+let q=questions[selected[index]]
+
+if(i===q.c){
+score++
+document.getElementById("score").innerText=score
+}
+
+}
+
+function next(){
+
+index++
+
+if(index>=selected.length){
+alert("Quiz finished. Score: "+score)
+location.reload()
+}
+
+load()
+
+}
+
+load()
+
+</script>
+
+</body>
+</html>
